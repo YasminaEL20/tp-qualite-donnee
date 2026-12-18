@@ -1,0 +1,53 @@
+name: Pipeline qualite des donnees
+
+on:
+  schedule:
+    - cron: "0 8 * * *"        # tous les jours à 8h UTC
+  workflow_dispatch:            # bouton "Run workflow" pour lancer à la main
+    inputs:
+      mode:
+        description: "Jeu de donnees a generer"
+        default: "propre"
+        type: choice
+        options: [propre, erreurs, anciennes]
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les outils
+        run: pip install -r requirements.txt
+
+      - name: 0. Generer les donnees brutes (Bronze)
+        run: python scripts/00_generer_donnees.py ${{ inputs.mode || 'propre' }}
+
+      - name: 1. Great Expectations - validation des donnees entrantes
+        run: python scripts/01_valider_bronze.py
+
+      - name: 2. dbt run - transformation
+        run: dbt run --project-dir tp_dbt --profiles-dir tp_dbt
+
+      - name: 3. dbt test - validation des modeles
+        run: dbt test --project-dir tp_dbt --profiles-dir tp_dbt
+
+      - name: 4. Soda - controles de qualite (Gold)
+        run: soda scan -d entrepot -c soda/configuration.yml soda/checks.yml
+
+      - name: 5. PASS - export Gold pour Power BI
+        run: python scripts/04_exporter_gold.py
+
+      - name: Publier le CSV Gold
+        uses: actions/upload-artifact@v4
+        with:
+          name: gold_ventes
+          path: data/gold_ventes.csv
+
+      - name: FAIL - alerte au Data Engineer
+        if: failure()
+        run: echo "::error::ALERTE - controle qualite en echec, voir les logs ci-dessus"

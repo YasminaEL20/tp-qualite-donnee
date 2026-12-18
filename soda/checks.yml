@@ -1,0 +1,19 @@
+checks for gold_ventes:
+  # Volume
+  - row_count > 0
+  # Fraîcheur : la vente la plus récente doit dater de moins d'un jour
+  - freshness(date_vente) < 1d
+  # Complétude
+  - missing_count(client_id) = 0
+  - missing_count(montant_total) = 0
+  # Unicité
+  - duplicate_count(id_vente) = 0
+  # Validité
+  - invalid_count(montant_total) = 0:
+      valid min: 0
+  - invalid_count(ville) = 0:
+      valid values: [Tetouan, Tanger, Rabat, Casablanca, Fes]
+  # Schéma
+  - schema:
+      fail:
+        when required column missing: [id_vente, client_id, produit, ville, quantite, prix_unitaire, montant_total, date_vente]

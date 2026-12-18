@@ -1,0 +1,6 @@
+great_expectations
+dbt-core>=1.9
+dbt-duckdb
+soda-core-duckdb
+setuptools
+pandas

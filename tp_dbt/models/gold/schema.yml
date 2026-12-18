@@ -1,0 +1,15 @@
+version: 2
+models:
+  - name: gold_ventes
+    description: "Ventes nettoyées, prêtes pour Power BI"
+    columns:
+      - name: id_vente
+        tests: [unique, not_null]
+      - name: client_id
+        tests: [not_null]
+      - name: ville
+        tests:
+          - accepted_values:
+              values: ["Tetouan", "Tanger", "Rabat", "Casablanca", "Fes"]
+      - name: montant_total
+        tests: [not_null]

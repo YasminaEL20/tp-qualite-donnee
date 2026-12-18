@@ -1,0 +1,6 @@
+tp_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/entrepot.duckdb

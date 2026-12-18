@@ -1,0 +1,6 @@
+data/entrepot.duckdb
+tp_dbt/target/
+tp_dbt/logs/
+logs/
+gx/
+__pycache__/

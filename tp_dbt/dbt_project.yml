@@ -1,0 +1,10 @@
+name: tp_dbt
+version: "1.0"
+profile: tp_dbt
+model-paths: ["models"]
+models:
+  tp_dbt:
+    staging:
+      +materialized: view
+    gold:
+      +materialized: table
